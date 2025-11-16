@@ -30,7 +30,25 @@ trait HasPersianSlug
             return $this->$slugField;
         }
 
-        return str_slug_persian($this->getSlugSourceString(), $this->slugOptions->slugSeparator);
+        $text = $this->normalizePersianText($this->getSlugSourceString());
+
+        return str_slug_persian($text, $this->slugOptions->slugSeparator);
+    }
+
+    /**
+     * Normalize Persian text: convert Persian numbers to Latin and Arabic chars to Persian.
+     */
+    protected function normalizePersianText(string $text): string
+    {
+        $numbers = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+        $latinNumbers = ['0','1','2','3','4','5','6','7','8','9'];
+        $text = str_replace($numbers, $latinNumbers, $text);
+
+        $arabicChars = ['ي', 'ك'];
+        $persianChars = ['ی', 'ک'];
+        $text = str_replace($arabicChars, $persianChars, $text);
+
+        return $text;
     }
 
     /**
